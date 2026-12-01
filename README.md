@@ -1,3 +1,50 @@
+git add main.py .gitignore .github/workflows/verify_blueprint.yml
+git commit -m "Deploy verified UHEH production matrix and telemetry engine"
+git branch -M main
+git remote add origin https://github.com
+git push -u origin main
+git init
+mkdir -p .github/workflows
+
+cat << 'EOF' > .gitignore
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+*.log
+*.tmp
+.DS_Store
+*.json.tmp
+manifest_snapshot.txt
+deep_sea_production_log.csv
+EOF
+
+cat << 'EOF' > .github/workflows/verify_blueprint.yml
+name: Verify Blueprint Integrity
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate_syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Verify Core Script Syntax & Imports
+        run: |
+          python3 -m py_compile main.py
+EOF
 ================================================================================
              EXECUTING UPLOAD CHECK: SEAFED REPOSITORY CORE
 ================================================================================
